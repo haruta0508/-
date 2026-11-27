@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>神奈川県公立高校 入試目安点シミュレーター｜令和9年度</title>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#172033;--muted:#64748b;--line:#dce4ef;--blue:#2457c5;--pale:#eaf0ff;--green:#16845b;--amber:#b7791f;--red:#c24141}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.6}
+main{max-width:800px;margin:0 auto;padding:20px 14px 48px}.hero{background:linear-gradient(135deg,#183b83,#376bd1);color:white;padding:25px 22px;border-radius:22px;margin-bottom:16px}.eyebrow{font-size:12px;opacity:.8;letter-spacing:.08em}.hero h1{font-size:24px;line-height:1.35;margin:6px 0}.hero p{margin:6px 0 0;font-size:13px;opacity:.9}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 5px 20px #1d35570a}
+h2{font-size:17px;margin:0 0 13px}.field{margin:12px 0}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+select,input{width:100%;font:inherit;border:1px solid #cbd5e1;border-radius:11px;padding:12px;background:#fff;color:var(--ink)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hint{font-size:12px;color:var(--muted);margin-top:5px}
+button{width:100%;border:0;border-radius:12px;padding:14px;background:var(--blue);color:#fff;font-size:16px;font-weight:700;margin-top:8px;cursor:pointer}
+.result{display:none}.result.show{display:block}.score{font-size:40px;font-weight:800;letter-spacing:-1px;color:var(--blue);line-height:1.2}.sub{font-size:12px;color:var(--muted)}
+.bars{display:grid;gap:9px;margin-top:14px}.barrow{display:grid;grid-template-columns:76px 1fr 54px;gap:8px;align-items:center;font-size:13px}.track{height:10px;border-radius:99px;background:#e8edf5;overflow:hidden}.fill{height:100%;border-radius:99px}.challenge{background:#d69a36}.pass{background:#2863d5}.safe{background:#16845b}
+.note{background:#fff8e8;border:1px solid #f1dfb7;border-radius:12px;padding:12px;font-size:12px;color:#74551c;margin-top:12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.stat{background:#f7f9fc;border-radius:12px;padding:11px}.stat b{font-size:20px;display:block}.stat span{font-size:11px;color:var(--muted)}
+.pill{display:inline-block;background:var(--pale);color:#244b9a;border-radius:99px;padding:3px 9px;font-size:11px;margin:2px}
+.small{font-size:12px;color:var(--muted)}.schoolmeta{font-size:12px;color:var(--muted);margin-top:5px}
+footer{font-size:11px;color:var(--muted);padding:8px 3px}a{color:#2457c5}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.hero h1{font-size:21px}.card{padding:15px}.score{font-size:36px}}
+</style>
+</head>
+<body>
+<main>
+<section class="hero">
+ <div class="eyebrow">KANAGAWA HIGH SCHOOL ENTRANCE EXAM</div>
+ <h1>神奈川県 公立高校<br>入試目安点シミュレーター</h1>
+ <p>令和9年度（2027年度）｜令和8年度合格者データを参考に試算</p>
+</section>
+
+<section class="card">
+ <h2>① 志望校を選択</h2>
+ <div class="field">
+  <label for="school">高校・学科</label>
+  <select id="school"></select>
+  <div class="schoolmeta" id="schoolInfo"></div>
+ </div>
+</section>
+
+<section class="card">
+ <h2>② 内申点を入力</h2>
+ <div class="grid">
+  <div class="field"><label for="g2">中学2年・9教科</label><input id="g2" type="number" min="9" max="45" value="32"><div class="hint">9〜45点</div></div>
+  <div class="field"><label for="g3">中学3年・9教科</label><input id="g3" type="number" min="9" max="45" value="36"><div class="hint">9〜45点（2倍して計算）</div></div>
+ </div>
+ <div class="small">調査書点 A ＝ 中2の合計 ＋ 中3の合計 × 2（135点満点）</div>
+ <button id="calc">合格目安点を計算する</button>
+</section>
+
+<section class="card result" id="result" aria-live="polite">
+ <h2>③ シミュレーション結果</h2>
+ <div class="small">入力した内申点での5教科合計の推定目標</div>
+ <div class="score" id="passScore">---</div>
+ <div class="small" id="resultDesc">合格圏の参考目標</div>
+ <div class="stats">
+  <div class="stat"><span>2026年度 合格者平均内申</span><b id="avgA">---</b><span>/135点</span></div>
+  <div class="stat"><span>2026年度 合格者平均入試得点</span><b id="avgExam">---</b><span>/500点</span></div>
+ </div>
+ <div class="bars">
+  <div class="barrow"><span>挑戦圏</span><div class="track"><div class="fill challenge" id="challengeBar"></div></div><b id="challengeScore">---</b></div>
+  <div class="barrow"><span>合格圏</span><div class="track"><div class="fill pass" id="passBar"></div></div><b id="passBarScore">---</b></div>
+  <div class="barrow"><span>安全圏</span><div class="track"><div class="fill safe" id="safeBar"></div></div><b id="safeScore">---</b></div>
+ </div>
+ <div class="note" id="explain"></div>
+</section>
+
+<section class="card">
+ <h2>収録データについて</h2>
+ <p class="small">横浜北部の普通科13校を収録しています。合格者平均内申点・合格者平均入試得点は、神奈川全県模試の令和8年度入試追跡調査を掲載した資料を参照しています。選考比率は令和9年度の神奈川県公式選考基準を使用しています。</p>
+ <p class="small">挑戦圏・合格圏・安全圏は、2026年度の合格者平均の選考バランスをもとにした独自の参考レンジです。合格確率や合格最低点を示すものではありません。特色検査の得点・教科重点化・第2次選考は反映していないため、特色検査実施校では実際の必要点と差が出ます。</p>
+</section>
+<footer>
+ <div>合格者平均データ：<a href="https://kanagaku.com/archives/85813" target="_blank" rel="noopener">学校別合格者平均入試得点 2026</a> ／ <a href="https://kanagaku.com/archives/85799" target="_blank" rel="noopener">学校別合格者平均内申点 2026</a></div>
+ <div>選考比率：<a href="https://www.pref.kanagawa.jp/docs/dc4/nyusen/nyusen/senko_kijun.html" target="_blank" rel="noopener">神奈川県教育委員会・令和9年度選考基準</a></div>
+ <div>このページは個人情報を保存・送信しません。進路相談や模試の判定と合わせて利用してください。</div>
+</footer>
+</main>
+<script>
+// avgA / avgExam: 令和8年度合格者の平均内申・平均学力検査得点。
+// f:g: 令和9年度第1次選考の内申：学力検査比率。特色検査の点数は計算に含めない。
+const schools = [
+ {n:"鶴見高校（普通科）",avgA:102.5,avgExam:332.4,f:5,g:5,feature:false},
+ {n:"横浜翠嵐高校（普通科）",avgA:127.6,avgExam:470.2,f:3,g:7,feature:true},
+ {n:"城郷高校（普通科）",avgA:90.5,avgExam:278.7,f:5,g:5,feature:false},
+ {n:"港北高校（普通科）",avgA:109.3,avgExam:365.0,f:5,g:5,feature:false},
+ {n:"新羽高校（普通科）",avgA:79.5,avgExam:213.7,f:6,g:4,feature:false},
+ {n:"岸根高校（普通科）",avgA:97.8,avgExam:327.8,f:5,g:5,feature:false},
+ {n:"霧が丘高校（普通科）",avgA:86.8,avgExam:265.2,f:5,g:5,feature:false},
+ {n:"白山高校（普通科）",avgA:71.1,avgExam:172.5,f:7,g:3,feature:false},
+ {n:"市ケ尾高校（普通科）",avgA:114.3,avgExam:393.6,f:5,g:5,feature:false,priority:true},
+ {n:"元石川高校（普通科）",avgA:102.1,avgExam:344.7,f:5,g:5,feature:false},
+ {n:"川和高校（普通科）",avgA:125.4,avgExam:435.1,f:4,g:6,feature:true},
+ {n:"荏田高校（普通科）",avgA:93.0,avgExam:295.1,f:6,g:4,feature:false,priority:true},
+ {n:"新栄高校（普通科）",avgA:80.1,avgExam:227.0,f:5,g:5,feature:false}
+];
+const schoolEl=document.getElementById("school");
+schools.forEach((s,i)=>{const o=document.createElement("option");o.value=i;o.textContent=s.n;schoolEl.appendChild(o)});
+const info=document.getElementById("schoolInfo");
+function updateInfo(){
+ const s=schools[+schoolEl.value];
+ info.innerHTML=`令和9年度 第1次選考比率：内申 ${s.f} ：学力検査 ${s.g} ${s.feature?'<span class="pill">特色検査あり</span>':'<span class="pill">特色検査なし</span>'}${s.priority?'<span class="pill">教科重点化あり</span>':''}<br>令和8年度合格者平均：内申 ${s.avgA}点 ／ 学力検査 ${s.avgExam}点`;
+}
+schoolEl.addEventListener("change",updateInfo);updateInfo();
+function calc(){
+ const g2=Number(document.getElementById("g2").value),g3=Number(document.getElementById("g3").value);
+ if(!Number.isFinite(g2)||!Number.isFinite(g3)||g2<9||g2>45||g3<9||g3>45){alert("内申点はそれぞれ9〜45の範囲で入力してください。");return;}
+ const s=schools[+schoolEl.value],A=g2+g3*2;
+ // 2026合格者平均のS1（内申・学力検査の2資料分）を、
+ // 2027年度の比率に当てはめ、本人の内申で同等になる学力検査点を逆算。
+ const avgComposite=(s.avgA/135*100)*s.f+(s.avgExam/500*100)*s.g;
+ const base=Math.round(((avgComposite-(A/135*100)*s.f)/s.g)*5);
+ // 目安レンジは中心値から±20点。合格確率を表すものではない。
+ const challenge=Math.max(0,Math.min(500,base-20));
+ const pass=Math.max(0,Math.min(500,base));
+ const safe=Math.max(0,Math.min(500,base+20));
+ document.getElementById("passScore").textContent=pass>500?"500点超":pass+"点";
+ document.getElementById("resultDesc").textContent=`${s.n}｜合格者平均の選考バランスに相当する推定点`;
+ document.getElementById("avgA").textContent=s.avgA;
+ document.getElementById("avgExam").textContent=s.avgExam;
+ document.getElementById("challengeScore").textContent=challenge+"点";
+ document.getElementById("passBarScore").textContent=pass+"点";
+ document.getElementById("safeScore").textContent=safe>500?"500点超":safe+"点";
+ [challenge,pass,safe].forEach((v,i)=>document.getElementById(["challengeBar","passBar","safeBar"][i]).style.width=(Math.max(0,Math.min(500,v))/500*100)+"%");
+ let msg=`あなたの内申点は ${A}/135 点です。2026年度合格者平均（内申 ${s.avgA}点・入試 ${s.avgExam}点）を、令和9年度の内申 ${s.f}：学力検査 ${s.g} の比率に当てはめて逆算しました。`;
+ if(s.feature) msg+=" この高校は特色検査を実施しますが、特色検査の得点は計算に含めていません。";
+ if(s.priority) msg+=" 教科重点化がありますが、教科別の評定・得点が未入力のため反映していません。";
+ if(base>500) msg+=" 推定点が500点を超えています。内申点だけでなく、模試の判定や学校の進路指導も必ず確認してください。";
+ msg+=" 挑戦圏・安全圏は中心値から±20点とした便宜的な幅で、合格可能性を保証するものではありません。";
+ document.getElementById("explain").textContent=msg;
+ document.getElementById("result").classList.add("show");
+ document.getElementById("result").scrollIntoView({behavior:"smooth",block:"start"});
+}
+document.getElementById("calc").addEventListener("click",calc);
+</script>
+</body></html>
